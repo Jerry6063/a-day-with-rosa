@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Day with Rosa — Morrisania Senior Living</title>
+<link rel="icon" href="logo.jpg" />
+<style>
+  :root {
+    --bg: #1a1513;
+    --ink: #f4ece3;
+    --muted: #b8a999;
+    --accent: #d9a679;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* Intro */
+  .intro {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+  }
+  .intro h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    margin-bottom: 1rem;
+  }
+  .intro h2 {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 300;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 3rem;
+    max-width: 640px;
+  }
+  .start-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 0.9rem 2.4rem;
+    font-family: inherit;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .start-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .scroll-hint.visible { opacity: 1; animation: bounce 2s infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+
+  /* Scene */
+  .scene {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 3rem;
+    padding: 8vh 6vw;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .scene-image {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    aspect-ratio: 16 / 9;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .scene-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .scene.active .scene-image {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .scene-text {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1.2s ease 0.3s, transform 1.2s ease 0.3s;
+  }
+  .scene.active .scene-text {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .scene-meta {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+  }
+  .scene-title {
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    font-weight: 400;
+    margin-bottom: 2rem;
+    color: var(--ink);
+  }
+  .scene-narration {
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    font-style: italic;
+    color: var(--muted);
+    border-left: 2px solid var(--accent);
+    padding-left: 1.5rem;
+    max-width: 520px;
+  }
+  .scene-purpose {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: rgba(184,169,153,0.65);
+    letter-spacing: 0.05em;
+  }
+
+  /* Alternating layout */
+  .scene:nth-child(even) {
+    grid-template-columns: 1fr 1.3fr;
+  }
+  .scene:nth-child(even) .scene-image { order: 2; }
+  .scene:nth-child(even) .scene-text { order: 1; text-align: right; }
+  .scene:nth-child(even) .scene-narration {
+    border-left: none;
+    border-right: 2px solid var(--accent);
+    padding-left: 0;
+    padding-right: 1.5rem;
+    margin-left: auto;
+  }
+
+  /* Outro */
+  .outro {
+    height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+  .outro p {
+    max-width: 640px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 0.6rem;
+  }
+  .outro .credit {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-top: 2rem;
+  }
+
+  /* Audio control */
+  .audio-toggle {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(26,21,19,0.85);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-size: 1.2rem;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .audio-toggle.visible { opacity: 1; pointer-events: auto; }
+  .audio-toggle:hover { background: var(--accent); color: var(--bg); }
+
+  /* Progress indicator */
+  .progress-dots {
+    position: fixed;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .progress-dots.visible { opacity: 1; }
+  .progress-dots .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(184,169,153,0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .progress-dots .dot.active {
+    background: var(--accent);
+    transform: scale(1.4);
+  }
+
+  @media (max-width: 900px) {
+    .scene, .scene:nth-child(even) {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 6vh 5vw;
+    }
+    .scene:nth-child(even) .scene-image { order: 1; }
+    .scene:nth-child(even) .scene-text { order: 2; text-align: left; }
+    .scene:nth-child(even) .scene-narration {
+      border-right: none;
+      border-left: 2px solid var(--accent);
+      padding-right: 0;
+      padding-left: 1.5rem;
+      margin-left: 0;
+    }
+    .progress-dots { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<section class="intro">
+  <h1>A Day with Rosa</h1>
+  <h2>Seven moments inside a reimagined Morrisania. A response to the RFP for senior affordable housing in the Bronx.</h2>
+  <button class="start-btn" id="startBtn">Begin</button>
+  <div class="scroll-hint" id="scrollHint">Scroll to continue</div>
+</section>
+
+<section class="scene" data-scene="1" data-audio="scene1.mp3">
+  <div class="scene-image">
+    <img src="scene1.png" alt="Rosa at her kitchen window" />
+  </div>
+  <div class="scene-text">
+    <div class="scene-meta">6:47 AM · Kitchen · Unit 1102</div>
+    <h3 class="scene-title">The train that kept time.</h3>
+    <p class="scene-narration">Manuel always said the six forty-seven train, you could set a watch to it. He fixed those trains for thirty-one years. Now I hear it and I make my coffee. Some mornings it still sounds like him coming home.</p>
+    <p class="scene-purpose">Opening. Private, quiet — a connection to Manuel and the Metro-North line.</p>
+  </div>
+</section>
+
+<section class="scene" data-scene="2" data-audio="scene2.mp3">
+  <div class="scene-image">
+    <img src="scene2.png" alt="Rosa at the ground-floor health clinic" />
+  </div>
+  <div class="scene-text">
+    <div class="scene-meta">9:15 AM · Ground-Floor Health Clinic</div>
+    <h3 class="scene-title">Numbers from someone who knows you.</h3>
+    <p class="scene-narration">Daniela takes my blood pressure every Thursday. Her mother grew up in Morris One, same building as me. She tells me, Señora Rosa, your numbers, they are good this week. I tell her, that's because I saw you.</p>
+    <p class="scene-purpose">RFP response — ground-floor clinic, no need to leave the building. Community continuity.</p>
+  </div>
+</section>
+
+<section class="scene" data-scene="3" data-audio="scene3.mp3">
+  <div class="scene-image">
+    <img src="scene3.png" alt="Hands exchanging at the fresh food market" />
+  </div>
+  <div class="scene-text">
+    <div class="scene-meta">11:30 AM · Ground-Floor Fresh Market</div>
+    <h3 class="scene-title">Not too green, not too black.</h3>
+    <p class="scene-narration">My mother taught me how to pick a good plátano. Not too green, not too black. Rafael's father had this same stall when I was young. Now Rafael runs it. In Morrisania, some things, they stay.</p>
+    <p class="scene-purpose">RFP response — fresh food access. Puerto Rican food culture woven in.</p>
+  </div>
+</section>
+
+<section class="scene" data-scene="4" data-audio="scene4.mp3">
+  <div class="scene-image">
+    <img src="scene4.png" alt="Lunch in the communal dining room" />
+  </div>
+  <div class="scene-text">
+    <div class="scene-meta">1:00 PM · Second-Floor Communal Dining</div>
+    <h3 class="scene-title">Fifty-six Thursdays, and counting.</h3>
+    <p class="scene-narration">Carmen, Julia, Luz, and me. Fifty-six years we have been having lunch together. Different kitchens, different buildings. Now the same building again. We fight about everything. We still show up on Thursdays.</p>
+    <p class="scene-purpose">RFP response — shared dining counters social isolation. Old neighbors, new building.</p>
+  </div>
+</section>
+
+<section class="scene" data-scene="5" data-audio="scene5.mp3">
+  <div class="scene-image">
+    <img src="scene5.png" alt="Rosa on the eighth-floor shared terrace" />
+  </div>
+  <div class="scene-text">
+    <div class="scene-meta">3:20 PM · Eighth-Floor Shared Terrace</div>
+    <h3 class="scene-title">The park, I can still see it from here.</h3>
+    <p class="scene-narration">From up here I can see the tops of Claremont Park. I used to walk there with my grandchildren when they were small. Now my knees, they complain. But the park, I can still see it from here. That's enough.</p>
+    <p class="scene-purpose">Core RFP response — shaded outdoor space, top resident priority.</p>
+  </div>
+</section>
+
+<section class="scene" data-scene="6" data-audio="scene6.mp3">
+  <div class="scene-image">
+    <img src="scene6.png" alt="Playing dominoes in the community room" />
+  </div>
+  <div class="scene-text">
+    <div class="scene-meta">5:45 PM · Ground-Floor Games Room</div>
+    <h3 class="scene-title">So I let him win. Once.</h3>
+    <p class="scene-narration">Jorge and I have been losing to each other for forty years. His wife Isabel passed in December. He did not come to play for two months. Last week he came back. He said, Rosa, someone has to beat you. So I let him win. Once.</p>
+    <p class="scene-purpose">Cultural continuity — dominoes as an anchor ritual. Social spaces for seniors, made concrete.</p>
+  </div>
+</section>
+
+<section class="scene" data-scene="7" data-audio="scene7.mp3">
+  <div class="scene-image">
+    <img src="scene7.png" alt="Rosa on an evening video call in her living room" />
+  </div>
+  <div class="scene-text">
+    <div class="scene-meta">8:30 PM · Living Room · Unit 1102</div>
+    <h3 class="scene-title">I am eighty-one years old and I am still here.</h3>
+    <p class="scene-narration">My granddaughter Sofía calls at eight-thirty. She is in Jersey now, studying to be a nurse like Daniela. She asks, abuela, did you eat? I tell her, mija, I always eat. Outside my window the streetlights come on. Someone across the courtyard is playing Héctor Lavoe. I am eighty-one years old and I am still here.</p>
+    <p class="scene-purpose">Closing. Solitude, not loneliness. Connection, and a sense of place.</p>
+  </div>
+</section>
+
+<section class="outro">
+  <p>Seven moments. One day. A building designed around the life already being lived inside it.</p>
+  <p class="credit">Morrisania Senior Affordable Housing · RFP Response</p>
+</section>
+
+<button class="audio-toggle" id="audioToggle" aria-label="Toggle audio">♪</button>
+
+<div class="progress-dots" id="progressDots"></div>
+
+<script>
+  const scenes = document.querySelectorAll('.scene');
+  const startBtn = document.getElementById('startBtn');
+  const scrollHint = document.getElementById('scrollHint');
+  const audioToggle = document.getElementById('audioToggle');
+  const progressDots = document.getElementById('progressDots');
+
+  // Preload audio
+  const audios = {};
+  scenes.forEach(s => {
+    const idx = s.dataset.scene;
+    const src = s.dataset.audio;
+    const a = new Audio(encodeURI(src));
+    a.preload = 'auto';
+    audios[idx] = a;
+  });
+
+  let audioEnabled = false;
+  let currentAudio = null;
+  let activeScene = null;
+
+  // Build progress dots
+  scenes.forEach((s, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    dot.dataset.target = i;
+    dot.addEventListener('click', () => {
+      s.scrollIntoView({ behavior: 'smooth' });
+    });
+    progressDots.appendChild(dot);
+  });
+  const dotEls = progressDots.querySelectorAll('.dot');
+
+  startBtn.addEventListener('click', () => {
+    audioEnabled = true;
+    // Kick browser autoplay permission: play and immediately pause a silent audio
+    const priming = audios[1];
+    priming.play().then(() => {
+      priming.pause();
+      priming.currentTime = 0;
+    }).catch(() => {});
+    // Scroll to first scene
+    scenes[0].scrollIntoView({ behavior: 'smooth' });
+    scrollHint.classList.add('visible');
+    audioToggle.classList.add('visible');
+    progressDots.classList.add('visible');
+    setTimeout(() => scrollHint.classList.remove('visible'), 4000);
+  });
+
+  audioToggle.addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    audioToggle.textContent = audioEnabled ? '♪' : '♪̸';
+    audioToggle.style.opacity = audioEnabled ? '1' : '0.5';
+    if (!audioEnabled && currentAudio) {
+      currentAudio.pause();
+    } else if (audioEnabled && activeScene) {
+      playForScene(activeScene);
+    }
+  });
+
+  function playForScene(sceneEl) {
+    const idx = sceneEl.dataset.scene;
+    const next = audios[idx];
+    if (currentAudio && currentAudio !== next) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    currentAudio = next;
+    if (audioEnabled) {
+      next.play().catch(() => {});
+    }
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const sceneEl = entry.target;
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+        sceneEl.classList.add('active');
+        if (activeScene !== sceneEl) {
+          activeScene = sceneEl;
+          playForScene(sceneEl);
+          const i = parseInt(sceneEl.dataset.scene, 10) - 1;
+          dotEls.forEach((d, di) => d.classList.toggle('active', di === i));
+        }
+      }
+    });
+  }, { threshold: [0, 0.25, 0.55, 0.75] });
+
+  scenes.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
